@@ -6,7 +6,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 const cors_1 = __importDefault(require("cors"));
 const dotenv_1 = __importDefault(require("dotenv"));
 const express_1 = __importDefault(require("express"));
-const mongoose_1 = __importDefault(require("mongoose"));
+const database_1 = require("./database");
 const activities_1 = require("./routes/activities");
 const leaderboard_1 = require("./routes/leaderboard");
 const teams_1 = require("./routes/teams");
@@ -15,7 +15,6 @@ const workouts_1 = require("./routes/workouts");
 dotenv_1.default.config();
 const app = (0, express_1.default)();
 const port = 8000;
-const mongoUri = process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/octofit_db';
 const codespaceName = process.env.CODESPACE_NAME;
 const baseUrl = codespaceName ? `https://${codespaceName}-8000.app.github.dev` : `http://localhost:${port}`;
 app.use((0, cors_1.default)());
@@ -45,7 +44,7 @@ app.use((error, _req, res, _next) => {
 });
 const startServer = async () => {
     try {
-        await mongoose_1.default.connect(mongoUri);
+        const mongoUri = await (0, database_1.connectToDatabase)();
         console.log(`Connected to MongoDB at ${mongoUri}`);
         app.listen(port, () => {
             console.log(`OctoFit backend listening on ${baseUrl}`);

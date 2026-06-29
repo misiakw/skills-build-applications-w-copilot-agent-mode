@@ -1,8 +1,8 @@
 import cors from 'cors';
 import dotenv from 'dotenv';
 import express from 'express';
-import mongoose from 'mongoose';
 
+import { connectToDatabase } from './database';
 import { activitiesRouter } from './routes/activities';
 import { leaderboardRouter } from './routes/leaderboard';
 import { teamsRouter } from './routes/teams';
@@ -13,7 +13,6 @@ dotenv.config();
 
 const app = express();
 const port = 8000;
-const mongoUri = process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/octofit_db';
 const codespaceName = process.env.CODESPACE_NAME;
 const baseUrl = codespaceName ? `https://${codespaceName}-8000.app.github.dev` : `http://localhost:${port}`;
 
@@ -48,7 +47,7 @@ app.use((error: unknown, _req: express.Request, res: express.Response, _next: ex
 
 const startServer = async (): Promise<void> => {
   try {
-    await mongoose.connect(mongoUri);
+    const mongoUri = await connectToDatabase();
     console.log(`Connected to MongoDB at ${mongoUri}`);
 
     app.listen(port, () => {

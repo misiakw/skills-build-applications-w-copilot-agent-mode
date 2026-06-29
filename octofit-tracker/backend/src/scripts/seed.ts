@@ -1,17 +1,17 @@
 import mongoose, { Types } from 'mongoose';
 
+import { connectToDatabase, getMongoUri } from '../database';
 import { ActivityModel } from '../models/Activity';
 import { LeaderboardEntryModel } from '../models/LeaderboardEntry';
 import { TeamModel } from '../models/Team';
 import { UserModel } from '../models/User';
 import { WorkoutModel } from '../models/Workout';
 
-const mongoUri = 'mongodb://127.0.0.1:27017/octofit_db';
-
 const seed = async (): Promise<void> => {
   console.log('Seed the octofit_db database with test data');
 
-  await mongoose.connect(mongoUri);
+  await connectToDatabase();
+  console.log(`Connected to MongoDB at ${getMongoUri()}`);
 
   await Promise.all([
     UserModel.deleteMany({}),
